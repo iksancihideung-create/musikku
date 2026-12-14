@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Musikku</title>
+<meta name="theme-color" content="#0e1224">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1224;--bg2:#171c38;--line:#2a3160;--text:#eeeeff;--muted:#9b9dc4;--acc:#35e08a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.4 Figtree,system-ui,sans-serif}
+body{background:linear-gradient(180deg,#232a58 0,var(--bg) 320px) no-repeat var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:640px;margin:0 auto;padding:1.25rem 1rem calc(11rem + env(safe-area-inset-bottom))}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+h1{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.25rem;font-weight:500;margin:1.5rem 0 .6rem}
+.name{background:none;border:0;border-bottom:2px dashed var(--line);color:var(--muted);font:inherit;width:100%;max-width:14rem;padding:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem}
+.card{display:flex;align-items:center;gap:.6rem;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;min-width:0;padding:0 .6rem 0 0}
+.card img{width:52px;height:52px;object-fit:cover;flex:none}
+.card span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.9rem}
+.row{display:flex;align-items:center;gap:.75rem;width:100%;padding:.5rem;border-radius:10px;text-align:left}
+.row:hover,.row[aria-current=true]{background:var(--bg2)}
+.row[aria-current=true] b{color:var(--acc)}
+.row img{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none}
+.row div{min-width:0;flex:1}
+.row b,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{color:var(--muted)}
+form{display:flex;gap:.5rem;margin-top:1rem}
+input[type=search],input[type=text].k{flex:1;min-width:0;padding:.8rem 1rem;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit}
+.btn{background:var(--acc);color:#07120c;font-weight:600;border-radius:999px;padding:.8rem 1.2rem}
+.muted{color:var(--muted)} .err{color:#ff7a9c}
+details{margin-top:1rem;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem}
+details input{width:100%;margin-top:.6rem}
+details ol{padding-left:1.1rem;margin:.6rem 0 0}
+#vid{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(9.2rem + env(safe-area-inset-bottom));width:min(320px,92vw);aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line);z-index:5}
+#vid.off{left:-9999px;transform:none}
+#mini{position:fixed;left:.6rem;right:.6rem;bottom:calc(4.6rem + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;background:#2a3160;border-radius:14px;padding:.5rem;display:flex;align-items:center;gap:.4rem;z-index:6;overflow:hidden}
+#mini[hidden]{display:none}
+#mini img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--bg2)}
+#mini .t{flex:1;min-width:0;text-align:left;padding-left:.2rem}
+#mini .t b,#mini .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mini small{color:var(--muted)}
+.ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.1rem;flex:none}
+#pp{background:#fff;color:#111}
+#bar{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);width:0}
+nav{position:fixed;left:.6rem;right:.6rem;bottom:calc(.5rem + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:.3rem;z-index:6}
+nav button{flex:1;padding:.55rem 0;border-radius:999px;font-size:.78rem;color:var(--muted)}
+nav button[aria-selected=true]{background:#2a3160;color:var(--text)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="vid" class="off"><div id="yt"></div></div>
+<div id="mini" hidden>
+  <img id="mimg" alt="">
+  <button class="t" id="mtxt" aria-label="Tampilkan atau sembunyikan video"><b id="mt"></b><small id="ma"></small></button>
+  <button class="ic" id="like" aria-label="Suka">♡</button>
+  <button class="ic" id="prev" aria-label="Sebelumnya">⏮</button>
+  <button class="ic" id="pp" aria-label="Putar">▶</button>
+  <button class="ic" id="next" aria-label="Berikutnya">⏭</button>
+  <div id="bar"></div>
+</div>
+<nav role="tablist">
+  <button role="tab" data-v="home">Beranda</button>
+  <button role="tab" data-v="search">Pencarian</button>
+  <button role="tab" data-v="lib">Perpustakaan</button>
+  <button role="tab" data-v="liked">Disukai</button>
+</nav>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var S={liked:ld('m:liked',[]),hist:ld('m:hist',[]),key:ld('m:key',''),name:ld('m:name',''),view:'home',results:[],msg:''};
+var queue=[],qi=-1,cur=null,player=null,ready=false,playing=false;
+
+function dec(s){var t=document.createElement('textarea');t.innerHTML=s;return t.value}
+function thumb(id){return 'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'}
+function el(tag,props,kids){var e=document.createElement(tag);for(var k in props||{})e[k]=props[k];(kids||[]).forEach(function(c){e.append(c)});return e}
+function isLiked(id){return S.liked.some(function(t){return t.id===id})}
+
+/* ---------- player ---------- */
+window.onYouTubeIframeAPIReady=function(){
+  player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},events:{
+    onReady:function(){ready=true;if(cur)load(cur)},
+    onStateChange:function(e){
+      playing=e.data===1;$('pp').textContent=playing?'⏸':'▶';$('pp').setAttribute('aria-label',playing?'Jeda':'Putar');
+      if(e.data===0)step(1);
+    }}});
+};
+var sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.append(sc);
+function load(t){if(ready)player.loadVideoById(t.id)}
+function play(list,i){
+  queue=list.slice();qi=i;cur=queue[i];
+  S.hist=[cur].concat(S.hist.filter(function(t){return t.id!==cur.id})).slice(0,30);sv('m:hist',S.hist);
+  $('mini').hidden=false;$('mimg').src=thumb(cur.id);$('mt').textContent=cur.title;$('ma').textContent=cur.artist;
+  syncLike();load(cur);render();
+}
+function step(d){if(!queue.length)return;var n=qi+d;if(n<0||n>=queue.length)return;play(queue,n)}
+function syncLike(){if(!cur)return;var l=isLiked(cur.id);$('like').textContent=l?'♥':'♡';$('like').style.color=l?'#35e08a':'';$('like').setAttribute('aria-label',l?'Hapus dari Disukai':'Suka')}
+$('pp').onclick=function(){if(!ready||!cur)return;playing?player.pauseVideo():player.playVideo()};
+$('next').onclick=function(){step(1)};$('prev').onclick=function(){step(-1)};
+$('mtxt').onclick=function(){$('vid').classList.toggle('off')};
+$('like').onclick=function(){
+  if(!cur)return;
+  S.liked=isLiked(cur.id)?S.liked.filter(function(t){return t.id!==cur.id}):[cur].concat(S.liked);
+  sv('m:liked',S.liked);syncLike();render();
+};
+setInterval(function(){
+  if(ready&&cur&&player.getDuration){var d=player.getDuration();if(d)$('bar').style.width=(player.getCurrentTime()/d*100)+'%'}
+},500);
+
+/* ---------- search ---------- */
+function videoId(raw){
+  try{var u=new URL(raw.trim()),h=u.hostname.replace(/^www\./,'');
+    if(h==='youtu.be')return u.pathname.slice(1,12);
+    if(/youtube\.com$/.test(h)){var v=u.searchParams.get('v');return v&&v.slice(0,11)}
+  }catch(e){}return null;
+}
+function search(q){
+  var id=videoId(q);
+  if(id){
+    S.msg='Mengambil judul…';render();
+    fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))
+      .then(function(r){return r.json()}).catch(function(){return {}}).then(function(d){
+        S.results=[{id:id,title:d.title||'Lagu '+id,artist:d.author_name||'YouTube'}];S.msg='';render();
+      });return;
+  }
+  if(!S.key){S.msg='Isi API key dulu di Pengaturan pencarian (di bawah), atau tempel link lagu.';render();return}
+  S.msg='Mencari…';render();
+  fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=15&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(S.key))
+    .then(function(r){return r.json()}).then(function(d){
+      if(d.error){S.msg='Gagal: '+d.error.message;S.results=[]}
+      else{S.results=d.items.map(function(i){return {id:i.id.videoId,title:dec(i.snippet.title),artist:dec(i.snippet.channelTitle)}});S.msg=S.results.length?'':'Tidak ada hasil.'}
+      render();
+    }).catch(function(){S.msg='Tidak bisa terhubung. Cek koneksi internetmu.';render()});
+}
+
+/* ---------- views ---------- */
+function rows(list){
+  if(!list.length)return el('p',{className:'muted',textContent:'Belum ada lagu.'});
+  var w=el('div');
+  list.forEach(function(t,i){
+    var b=el('button',{className:'row',type:'button'},[
+      el('img',{src:thumb(t.id),alt:'',loading:'lazy'}),
+      el('div',{},[el('b',{textContent:t.title}),el('small',{textContent:t.artist})])]);
+    if(cur&&cur.id===t.id)b.setAttribute('aria-current','true');
+    b.onclick=function(){play(list,i)};w.append(b);
+  });return w;
+}
+function greet(){var h=new Date().getHours();return h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam'}
+function render(){
+  var a=$('app');a.replaceChildren();
+  document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.v===S.view)});
+  if(S.view==='home'){
+    var n=el('input',{className:'name',placeholder:'Ketik namamu',value:S.name,maxLength:30});
+    n.setAttribute('aria-label','Namamu');
+    n.oninput=function(){S.name=n.value;sv('m:name',S.name)};
+    a.append(el('h1',{textContent:greet()}),n);
+    var pick=S.liked.concat(S.hist.filter(function(t){return !isLiked(t.id)})).slice(0,8);
+    if(!pick.length){a.append(el('p',{className:'muted',textContent:'Mulai dengan mencari lagu di tab Pencarian. Lagu yang kamu putar akan muncul di sini.'}))}
+    else{var g=el('div',{className:'grid'});
+      pick.forEach(function(t,i){var c=el('button',{className:'card',type:'button'},[el('img',{src:thumb(t.id),alt:''}),el('span',{textContent:t.title})]);c.onclick=function(){play(pick,i)};g.append(c)});
+      a.append(g)}
+  }
+  if(S.view==='search'){
+    a.append(el('h1',{textContent:'Pencarian'}));
+    var f=el('form'),q=el('input',{type:'search',placeholder:'Cari lagu, artis, atau tempel link'});
+    q.setAttribute('aria-label','Cari');
+    f.append(q,el('button',{className:'btn',type:'submit',textContent:'Cari'}));
+    f.onsubmit=function(e){e.preventDefault();if(q.value.trim())search(q.value.trim())};
+    a.append(f);
+    if(S.msg)a.append(el('p',{className:S.msg.indexOf('Gagal')===0?'err':'muted',textContent:S.msg}));
+    if(S.results.length)a.append(rows(S.results));
+    var d=el('details',{},[el('summary',{textContent:'Pengaturan pencarian (API key)'})]);
+    var ol=el('ol',{className:'muted'});
+    ['Buka console.cloud.google.com, buat project','Aktifkan "YouTube Data API v3"','Buat API key di menu Credentials','Tempel di kolom bawah'].forEach(function(x){ol.append(el('li',{textContent:x}))});
+    var k=el('input',{type:'text',className:'k',placeholder:'API key YouTube',value:S.key});
+    k.setAttribute('aria-label','API key');
+    k.onchange=function(){S.key=k.value.trim();sv('m:key',S.key)};
+    d.append(ol,k);a.append(d);
+  }
+  if(S.view==='lib'){a.append(el('h1',{textContent:'Perpustakaan'}),el('h2',{textContent:'Terakhir diputar'}),rows(S.hist))}
+  if(S.view==='liked'){a.append(el('h1',{textContent:'Disukai'}),el('h2',{textContent:S.liked.length+' lagu'}),rows(S.liked))}
+}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){S.view=b.dataset.v;render()}});
+render();
+})();
+</script>
+</body>
+</html>
